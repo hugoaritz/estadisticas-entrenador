@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas de Entrenador</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stats-card {
+            background: #3a3a3a;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        .title {
+            width: 100%;
+            color: white;
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .left-section {
+            flex: 0 0 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-right: 2px solid #555;
+            padding-right: 30px;
+        }
+
+        .profile-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .profile-pic {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #555;
+            transition: transform 0.3s;
+        }
+
+        .flag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            font-size: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+        }
+
+        .coach-name {
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .coach-info {
+            color: #bbb;
+            font-size: 1.3em;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .right-section {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 30px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: white;
+            background: #555;
+        }
+
+        .icon-circle.games {
+            background: #2196F3;
+        }
+
+        .icon-circle.wins {
+            background: #4CAF50;
+        }
+
+        .icon-circle.draws {
+            background: #FFC107;
+        }
+
+        .icon-circle.losses {
+            background: #f44336;
+        }
+
+        .stat-number {
+            color: white;
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            color: #bbb;
+            font-size: 1.2em;
+        }
+
+        .stat-percentage {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .edit-panel {
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .edit-title {
+            color: white;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            color: #bbb;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            background: #3a3a3a;
+            color: white;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-hint {
+            color: #888;
+            font-size: 0.8em;
+            font-style: italic;
+        }
+
+        /* Sección de partidos */
+        .matches-section {
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 30px;
+        }
+
+        .add-match-form {
+            background: #3a3a3a;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .match-input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .match-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .match-input-group label {
+            color: #bbb;
+            font-size: 0.85em;
+        }
+
+        .match-input-group input,
+        .match-input-group select {
+            padding: 10px;
+            border: 2px solid #555;
+            border-radius: 5px;
+            background: #2a2a2a;
+            color: white;
+            font-size: 0.95em;
+        }
+
+        .match-input-group input:focus,
+        .match-input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-match-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .add-match-btn:hover {
+            background: #45a049;
+        }
+
+        .matches-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .match-item {
+            background: #3a3a3a;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .match-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .team-logo-link {
+            text-decoration: none;
+            display: block;
+        }
+
+        .team-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #555;
+            background: white;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .team-logo-link:hover .team-logo {
+            transform: scale(1.1);
+            border-color: #667eea;
+        }
+
+        .match-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .team-name {
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .team-name:hover {
+            color: #667eea;
+        }
+
+        .match-date {
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .match-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .score-display {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: white;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .result-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .result-badge.win {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .result-badge.draw {
+            background: #FFC107;
+            color: #333;
+        }
+
+        .result-badge.loss {
+            background: #f44336;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #d32f2f;
+        }
+
+        .no-matches {
+            color: #888;
+            text-align: center;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .stats-card {
+                padding: 20px;
+            }
+
+            .title {
+                font-size: 1.8em;
+            }
+
+            .left-section {
+                border-right: none;
+                border-bottom: 2px solid #555;
+                padding-right: 0;
+                padding-bottom: 20px;
+                flex: 0 0 100%;
+            }
+
+            .right-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .match-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .match-score {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="stats-card">
+            <div class="title">ESTADÍSTICAS DE ENTRENADOR</div>
+            
+            <div class="main-content">
+                <div class="left-section">
+                    <div class="profile-container">
+                        <img id="profilePic" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect fill='%23555' width='180' height='180'/%3E%3Ctext fill='white' font-size='24' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3ETu Foto%3C/text%3E%3C/svg%3E" alt="Foto del entrenador" class="profile-pic">
+                        <div class="flag">🇪🇸</div>
+                    </div>
+                    
+                    <div class="coach-name" id="coachName">Tu Nombre</div>
+                    <div class="coach-info">
+                        <div id="birthDate">01/01/1980</div>
+                        <div id="age">40 años</div>
+                    </div>
+                </div>
+
+                <div class="right-section">
+                    <div class="stat-item">
+                        <div class="icon-circle games">⚽</div>
+                        <div class="stat-number" id="gamesPlayed">0</div>
+                        <div class="stat-label">Partidos</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="icon-circle wins">V</div>
+                        <div class="stat-number" id="wins">0</div>
+                        <div class="stat-percentage" id="winPercentage">0%</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="icon-circle draws">E</div>
+                        <div class="stat-number" id="draws">0</div>
+                        <div class="stat-percentage" id="drawPercentage">0%</div>
+                    </div>
+
+                    <div class="stat-item">
+                        <div class="icon-circle losses">D</div>
+                        <div class="stat-number" id="losses">0</div>
+                        <div class="stat-percentage" id="lossPercentage">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="edit-panel">
+            <div class="edit-title">✏️ Editar Información Personal</div>
+            <div class="edit-grid">
+                <div class="input-group">
+                    <label>Nombre del Entrenador</label>
+                    <input type="text" id="nameInput" value="Tu Nombre" placeholder="Ej: Juan Pérez">
+                </div>
+
+                <div class="input-group">
+                    <label>Fecha de Nacimiento</label>
+                    <input type="date" id="birthDateInput">
+                </div>
+
+                <div class="input-group">
+                    <label>Bandera (emoji)</label>
+                    <input type="text" id="flagInput" value="🇪🇸" placeholder="🇪🇸" maxlength="2">
+                </div>
+
+                <div class="input-group">
+                    <label>URL de tu Foto</label>
+                    <input type="url" id="photoUrl" placeholder="https://ejemplo.com/tu-foto.jpg">
+                    <span class="input-hint">Pega aquí la URL de tu foto</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="matches-section">
+            <div class="edit-title">⚽ Gestión de Partidos</div>
+            
+            <div class="add-match-form">
+                <h3 style="color: white; margin-bottom: 15px;">➕ Añadir Nuevo Partido</h3>
+                <div class="match-input-grid">
+                    <div class="match-input-group">
+                        <label>Nombre del Rival</label>
+                        <input type="text" id="rivalName" placeholder="Nombre del equipo rival">
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>URL Logo Rival</label>
+                        <input type="url" id="rivalLogo" placeholder="https://...">
+                        <span class="input-hint">URL de la imagen del escudo</span>
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>Enlace al Equipo (opcional)</label>
+                        <input type="url" id="rivalLink" placeholder="https://...">
+                        <span class="input-hint">Página web del equipo</span>
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>Goles a favor</label>
+                        <input type="number" id="goalsFor" min="0" value="0">
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>Goles en contra</label>
+                        <input type="number" id="goalsAgainst" min="0" value="0">
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>Fecha del partido</label>
+                        <input type="date" id="matchDate">
+                    </div>
+
+                    <div class="match-input-group">
+                        <label>Competición</label>
+                        <input type="text" id="competition" placeholder="Ej: Liga, Copa...">
+                    </div>
+                </div>
+                <button class="add-match-btn" onclick="addMatch()">✅ Añadir Partido</button>
+            </div>
+
+            <div id="matchesList" class="matches-list">
+                <div class="no-matches">No hay partidos registrados aún. ¡Añade tu primer partido!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let matches = [];
+
+        // Cargar datos guardados
+        window.addEventListener('load', function() {
+            const savedData = localStorage.getItem('coachData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                if (data.name) {
+                    document.getElementById('nameInput').value = data.name;
+                    document.getElementById('coachName').textContent = data.name;
+                }
+                if (data.birthDate) {
+                    document.getElementById('birthDateInput').value = data.birthDate;
+                    document.getElementById('birthDate').textContent = formatDate(data.birthDate);
+                    document.getElementById('age').textContent = calculateAge(data.birthDate) + ' años';
+                }
+                if (data.flag) {
+                    document.getElementById('flagInput').value = data.flag;
+                    document.querySelector('.flag').textContent = data.flag;
+                }
+                if (data.photoUrl) {
+                    document.getElementById('photoUrl').value = data.photoUrl;
+                    document.getElementById('profilePic').src = data.photoUrl;
+                }
+                if (data.matches) {
+                    matches = data.matches;
+                    renderMatches();
+                    updateStats();
+                }
+            }
+        });
+
+        // Guardar datos
+        function saveData() {
+            const data = {
+                name: document.getElementById('nameInput').value,
+                birthDate: document.getElementById('birthDateInput').value,
+                flag: document.getElementById('flagInput').value,
+                photoUrl: document.getElementById('photoUrl').value,
+                matches: matches
+            };
+            localStorage.setItem('coachData', JSON.stringify(data));
+        }
+
+        // Actualizar foto desde URL
+        document.getElementById('photoUrl').addEventListener('input', function(e) {
+            const url = e.target.value;
+            if (url) {
+                document.getElementById('profilePic').src = url;
+                saveData();
+            }
+        });
+
+        // Función para calcular edad
+        function calculateAge(birthDate) {
+            const today = new Date();
+            const birth = new Date(birthDate);
+            let age = today.getFullYear() - birth.getFullYear();
+            const monthDiff = today.getMonth() - birth.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+                age--;
+            }
+            
+            return age;
+        }
+
+        // Función para formatear fecha
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        // Función para calcular estadísticas desde los partidos
+        function updateStats() {
+            const totalGames = matches.length;
+            const wins = matches.filter(m => m.result === 'win').length;
+            const draws = matches.filter(m => m.result === 'draw').length;
+            const losses = matches.filter(m => m.result === 'loss').length;
+
+            document.getElementById('gamesPlayed').textContent = totalGames;
+            document.getElementById('wins').textContent = wins;
+            document.getElementById('draws').textContent = draws;
+            document.getElementById('losses').textContent = losses;
+
+            if (totalGames > 0) {
+                const winPct = ((wins / totalGames) * 100).toFixed(2);
+                const drawPct = ((draws / totalGames) * 100).toFixed(2);
+                const lossPct = ((losses / totalGames) * 100).toFixed(2);
+
+                document.getElementById('winPercentage').textContent = winPct + '%';
+                document.getElementById('drawPercentage').textContent = drawPct + '%';
+                document.getElementById('lossPercentage').textContent = loss
